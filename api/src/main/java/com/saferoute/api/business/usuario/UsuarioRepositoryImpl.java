@@ -6,6 +6,8 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -16,9 +18,20 @@ public class UsuarioRepositoryImpl implements UsuarioRepositoryCustom {
 
     @Override
     public Optional<Usuario> buscarPorEmailAtivo(String emailLogin) {
-        String jpql = "SELECT u FROM Usuario u JOIN FETCH u.perfil WHERE u.emailLogin = :emailLogin AND u.flExclusao = false";
-        TypedQuery<Usuario> query = entityManager.createQuery(jpql, Usuario.class);
-        query.setParameter("emailLogin", emailLogin);
-        return query.getResultStream().findFirst();
+        StringBuilder sql = new StringBuilder();
+        Map<String, Object> params = new HashMap<>();
+
+        sql.append("select u ");
+        sql.append("from Usuario u ");
+        sql.append("join fetch u.perfil p ");
+        sql.append("where 1 = 1 ");
+        sql.append(" and u.flExclusao = false ");
+        sql.append(" and u.emailLogin = :emailLogin ");
+        params.put("emailLogin", emailLogin);
+
+        TypedQuery<Usuario> query = entityManager.createQuery(sql.toString(), Usuario.class);
+        params.forEach((key, value) -> query.setParameter(key, value));
+
+        return query.getResultList().stream().findFirst();
     }
 }
