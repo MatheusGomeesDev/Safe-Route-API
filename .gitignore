@@ -5,6 +5,11 @@ bin/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+# Ambientes e Segredos
+.env
+.env.*
+!.env.example
+
 ### STS ###
 .apt_generated
 .classpath
