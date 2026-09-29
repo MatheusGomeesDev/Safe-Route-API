@@ -36,12 +36,12 @@ public class AtividadeService {
         Usuario usuarioLogado = securityUtil.getUsuarioLogado();
 
         if (dto.getPrevisaoRetorno().isBefore(dto.getHorarioInicio())) {
-            throw new RegraNegocioException("A previsão de retorno deve ser posterior ao horário de início");
+            throw new RegraNegocioException("A previsão de retorno deve ser posterior ao horário de início da atividade.");
         }
 
         Optional<Atividade> atividadeAtiva = atividadeRepository.buscarAtividadeAtivaPorUsuario(usuarioLogado.getId());
         if (atividadeAtiva.isPresent()) {
-            throw new RegraNegocioException("Você já possui uma atividade em andamento (" + atividadeAtiva.get().getTrilhaRegiao() + ")");
+            throw new RegraNegocioException("Você já possui uma atividade em andamento (" + atividadeAtiva.get().getTrilhaRegiao() + "). Finalize-a antes de iniciar uma nova.");
         }
 
         Atividade atividade = atividadeEntityConverter.fromCadastroDTO(dto);
@@ -59,11 +59,11 @@ public class AtividadeService {
         Atividade atividade = buscarEntidadePorId(idAtividade);
 
         if (!atividade.getUsuario().getId().equals(usuarioLogado.getId())) {
-            throw new NaoAutorizadoException("Você não tem permissão para iniciar esta atividade");
+            throw new NaoAutorizadoException("Você não tem permissão para iniciar esta atividade.");
         }
 
         if (atividade.getStatusAtividade() != StatusAtividadeEnum.PREP) {
-            throw new RegraNegocioException("A atividade precisa estar no status PREP para ser iniciada");
+            throw new RegraNegocioException("Apenas atividades previamente preparadas podem ser iniciadas.");
         }
 
         atividade.setStatusAtividade(StatusAtividadeEnum.INCD);
@@ -77,11 +77,11 @@ public class AtividadeService {
         Atividade atividade = buscarEntidadePorId(idAtividade);
 
         if (!atividade.getUsuario().getId().equals(usuarioLogado.getId())) {
-            throw new NaoAutorizadoException("Você não tem permissão para finalizar esta atividade");
+            throw new NaoAutorizadoException("Você não tem permissão para finalizar esta atividade.");
         }
 
         if (atividade.getStatusAtividade() != StatusAtividadeEnum.INCD) {
-            throw new RegraNegocioException("A atividade precisa estar no status INCD para ser finalizada");
+            throw new RegraNegocioException("Apenas atividades em andamento podem ser finalizadas.");
         }
 
         atividade.setStatusAtividade(StatusAtividadeEnum.FINA);
@@ -109,7 +109,7 @@ public class AtividadeService {
     public Atividade buscarEntidadePorId(Long idAtividade) {
         return atividadeRepository.findById(idAtividade)
                 .filter(a -> !a.getFlExclusao())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Atividade não encontrada"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Atividade não encontrada."));
     }
 
     // RN09 / RF18

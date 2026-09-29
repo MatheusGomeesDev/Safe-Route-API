@@ -48,7 +48,7 @@ public class ContatoEmergenciaService {
 
         long totalContatos = contatoEmergenciaRepository.contarContatosAtivosPorUsuario(usuarioLogado.getId());
         if (totalContatos >= LIMITE_MAXIMO_CONTATOS) {
-            throw new RegraNegocioException("Limite máximo de " + LIMITE_MAXIMO_CONTATOS + " contatos de emergência atingido (RN01)");
+            throw new RegraNegocioException("Você já atingiu o limite máximo de " + LIMITE_MAXIMO_CONTATOS + " contatos de emergência cadastrados.");
         }
 
         ContatoEmergencia entity = contatoEmergenciaEntityConverter.toEntity(dto);
