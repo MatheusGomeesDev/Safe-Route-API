@@ -17,6 +17,7 @@ public class UsuarioEntityConverter implements EntityConverter<Usuario, UsuarioD
         }
         UsuarioDTO dto = new UsuarioDTO();
         BeanUtils.copyProperties(entity, dto);
+        dto.setIdUsuario(entity.getId());
         if (entity.getPerfil() != null) {
             dto.setIdPerfil(entity.getPerfil().getId());
             dto.setNomePerfil(entity.getPerfil().getNomePerfil().name());
@@ -31,6 +32,7 @@ public class UsuarioEntityConverter implements EntityConverter<Usuario, UsuarioD
         }
         Usuario entity = new Usuario();
         BeanUtils.copyProperties(dto, entity);
+        entity.setId(dto.getIdUsuario());
         return entity;
     }
 
