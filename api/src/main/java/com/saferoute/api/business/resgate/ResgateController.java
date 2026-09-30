@@ -81,7 +81,7 @@ public class ResgateController {
     @PutMapping("/setores/{idSetor}/assumir")
     public ResponseEntity<SetorBuscaDTO> assumirSetor(
             @PathVariable Long idSetor,
-            @RequestParam("idEquipe") Long idEquipe) {
+            @RequestParam(value = "idEquipe", required = false) Long idEquipe) {
         SetorBuscaDTO setor = setorBuscaService.assumirSetor(idSetor, idEquipe);
         return ResponseEntity.ok(setor);
     }

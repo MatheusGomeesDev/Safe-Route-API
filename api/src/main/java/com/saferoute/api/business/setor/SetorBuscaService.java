@@ -12,6 +12,7 @@ import com.saferoute.api.exception.RegraNegocioException;
 import com.saferoute.api.model.EquipeResgate;
 import com.saferoute.api.model.OcorrenciaEmergencia;
 import com.saferoute.api.model.SetorBusca;
+import com.saferoute.api.model.Usuario;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -78,9 +79,29 @@ public class SetorBuscaService {
         }
 
         SetorBusca setor = buscarEntidadePorId(idSetor);
-        EquipeResgate equipe = equipeResgateRepository.findById(idEquipe)
-                .filter(e -> !e.getFlExclusao())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Equipe de resgate não encontrada."));
+        
+        EquipeResgate equipe = null;
+        if (idEquipe != null && idEquipe > 0) {
+            equipe = equipeResgateRepository.findById(idEquipe)
+                    .filter(e -> !e.getFlExclusao())
+                    .orElse(null);
+        }
+
+        if (equipe == null) {
+            Usuario usuarioLogado = securityUtil.getUsuarioLogado();
+            equipe = equipeResgateRepository.buscarEquipeDoUsuario(usuarioLogado.getId())
+                    .orElseGet(() -> {
+                        List<EquipeResgate> ativas = equipeResgateRepository.listarEquipesAtivas();
+                        if (!ativas.isEmpty()) {
+                            return ativas.get(0);
+                        }
+                        EquipeResgate nova = new EquipeResgate();
+                        nova.setIdentificacaoEquipe("Equipe SAR Alpha (" + usuarioLogado.getNome() + ")");
+                        nova.setUsuarioLider(usuarioLogado);
+                        nova.setFlExclusao(Boolean.FALSE);
+                        return equipeResgateRepository.save(nova);
+                    });
+        }
 
         if (setor.getStatusSetor() != StatusSetorEnum.NAOV) {
             throw new RegraNegocioException("Apenas setores com status 'Não Verificado' podem ser assumidos por uma equipe.");

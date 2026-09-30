@@ -26,6 +26,7 @@ public class AtividadeRepositoryImpl implements AtividadeRepositoryCustom {
 
         sql.append("select a ");
         sql.append("from Atividade a ");
+        sql.append("join fetch a.usuario u ");
         sql.append("where 1 = 1 ");
         sql.append(" and a.flExclusao = false ");
         sql.append(" and a.usuario.id = :idUsuario ");
@@ -45,10 +46,12 @@ public class AtividadeRepositoryImpl implements AtividadeRepositoryCustom {
 
         sql.append("select a ");
         sql.append("from Atividade a ");
+        sql.append("join fetch a.usuario u ");
         sql.append("where 1 = 1 ");
         sql.append(" and a.flExclusao = false ");
         sql.append(" and a.usuario.id = :idUsuario ");
         sql.append(" and a.statusAtividade in (:statusAtivos) ");
+        sql.append("order by a.id desc ");
         params.put("idUsuario", idUsuario);
         params.put("statusAtivos", Arrays.asList(StatusAtividadeEnum.PREP, StatusAtividadeEnum.INCD));
 

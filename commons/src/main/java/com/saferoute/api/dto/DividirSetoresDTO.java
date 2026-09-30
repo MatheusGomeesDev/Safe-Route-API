@@ -6,7 +6,6 @@ import java.util.List;
 
 public class DividirSetoresDTO {
 
-    @NotNull(message = "O ID da ocorrência é obrigatório")
     private Long idOcorrencia;
 
     @NotEmpty(message = "Informe ao menos um código de bloco (ex: A1, A2, B1)")

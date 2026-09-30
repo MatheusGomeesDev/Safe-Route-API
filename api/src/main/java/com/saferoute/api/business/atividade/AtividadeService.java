@@ -89,23 +89,27 @@ public class AtividadeService {
         return atividadeEntityConverter.toDTO(atividade);
     }
 
+    @Transactional(readOnly = true)
     public List<AtividadeDTO> listarHistoricoUsuarioLogado() {
         Long idUsuario = securityUtil.getIdUsuarioLogado();
         List<Atividade> atividades = atividadeRepository.listarHistoricoPorUsuario(idUsuario);
         return atividadeEntityConverter.toDTOList(atividades);
     }
 
+    @Transactional(readOnly = true)
     public AtividadeDTO buscarAtividadeAtivaUsuarioLogado() {
         Long idUsuario = securityUtil.getIdUsuarioLogado();
         Optional<Atividade> ativa = atividadeRepository.buscarAtividadeAtivaPorUsuario(idUsuario);
         return ativa.map(atividadeEntityConverter::toDTO).orElse(null);
     }
 
+    @Transactional(readOnly = true)
     public AtividadeDTO buscarPorId(Long idAtividade) {
         Atividade atividade = buscarEntidadePorId(idAtividade);
         return atividadeEntityConverter.toDTO(atividade);
     }
 
+    @Transactional(readOnly = true)
     public Atividade buscarEntidadePorId(Long idAtividade) {
         return atividadeRepository.findById(idAtividade)
                 .filter(a -> !a.getFlExclusao())

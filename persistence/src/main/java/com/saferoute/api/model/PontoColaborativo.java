@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @AttributeOverride(name = "id", column = @Column(name = "idPonto"))
 public class PontoColaborativo extends BaseEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "idUsuario", nullable = false)
     private Usuario usuario;
 

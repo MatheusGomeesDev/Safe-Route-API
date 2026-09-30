@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 @AttributeOverride(name = "id", column = @Column(name = "idContato"))
 public class ContatoEmergencia extends BaseEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "idUsuario", nullable = false)
     private Usuario usuario;
 
