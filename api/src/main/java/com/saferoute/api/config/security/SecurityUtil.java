@@ -23,8 +23,13 @@ public class SecurityUtil {
 
     public boolean isEquipeResgateOuAdmin() {
         Usuario usuario = getUsuarioLogado();
-        return usuario.getPerfil() != null && 
-                (usuario.getPerfil().getNomePerfil().name().equals("RESG") || 
+        return usuario.getPerfil() != null &&
+                (usuario.getPerfil().getNomePerfil().name().equals("RESG") ||
                  usuario.getPerfil().getNomePerfil().name().equals("ADMN"));
+    }
+
+    public boolean isAdmin() {
+        Usuario usuario = getUsuarioLogado();
+        return usuario.getPerfil() != null && usuario.getPerfil().getNomePerfil().name().equals("ADMN");
     }
 }

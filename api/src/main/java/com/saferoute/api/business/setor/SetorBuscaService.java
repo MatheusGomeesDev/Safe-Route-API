@@ -3,7 +3,6 @@ package com.saferoute.api.business.setor;
 import com.saferoute.api.business.ocorrencia.OcorrenciaEmergenciaRepository;
 import com.saferoute.api.business.resgate.EquipeResgateRepository;
 import com.saferoute.api.config.security.SecurityUtil;
-import com.saferoute.api.dto.DividirSetoresDTO;
 import com.saferoute.api.dto.SetorBuscaDTO;
 import com.saferoute.api.enums.StatusSetorEnum;
 import com.saferoute.api.exception.NaoAutorizadoException;
@@ -14,14 +13,17 @@ import com.saferoute.api.model.OcorrenciaEmergencia;
 import com.saferoute.api.model.SetorBusca;
 import com.saferoute.api.model.Usuario;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class SetorBuscaService {
+
+    private static final int CELL_SIZE_M = 100;
 
     @Autowired
     private SetorBuscaRepository setorBuscaRepository;
@@ -39,29 +41,35 @@ public class SetorBuscaService {
     private SecurityUtil securityUtil;
 
     @Transactional
-    public List<SetorBuscaDTO> dividirAreaEmSetores(DividirSetoresDTO dto) {
+    public ResultadoAtivacaoSetor ativarSetor(Long idOcorrencia, Integer linha, Integer coluna) {
         if (!securityUtil.isEquipeResgateOuAdmin()) {
-            throw new NaoAutorizadoException("Apenas membros da equipe de resgate podem dividir a área de busca.");
+            throw new NaoAutorizadoException("Apenas membros da equipe de resgate podem ativar setores de busca.");
         }
 
-        OcorrenciaEmergencia ocorrencia = ocorrenciaEmergenciaRepository.findById(dto.getIdOcorrencia())
+        OcorrenciaEmergencia ocorrencia = ocorrenciaEmergenciaRepository.findById(idOcorrencia)
                 .filter(o -> !o.getFlExclusao())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Ocorrência não encontrada."));
 
-        List<SetorBusca> criados = new ArrayList<>();
-        for (String bloco : dto.getCodigosBlocos()) {
-            if (bloco != null && !bloco.trim().isEmpty()) {
-                SetorBusca setor = new SetorBusca();
-                setor.setOcorrencia(ocorrencia);
-                setor.setCodigoBloco(bloco.trim().toUpperCase());
-                setor.setStatusSetor(StatusSetorEnum.NAOV);
-                setor.setFlExclusao(Boolean.FALSE);
-                criados.add(setor);
-            }
+        Optional<SetorBusca> existente = setorBuscaRepository.buscarPorOcorrenciaLinhaColuna(idOcorrencia, linha, coluna);
+        if (existente.isPresent()) {
+            return new ResultadoAtivacaoSetor(setorBuscaEntityConverter.toDTO(existente.get()), false);
         }
 
-        criados = setorBuscaRepository.saveAll(criados);
-        return setorBuscaEntityConverter.toDTOList(criados);
+        SetorBusca novo = new SetorBusca();
+        novo.setOcorrencia(ocorrencia);
+        novo.setLinha(linha);
+        novo.setColuna(coluna);
+        novo.setStatusSetor(StatusSetorEnum.NAOV);
+        novo.setFlExclusao(Boolean.FALSE);
+
+        try {
+            novo = setorBuscaRepository.save(novo);
+        } catch (DataIntegrityViolationException e) {
+            SetorBusca vencedora = setorBuscaRepository.buscarPorOcorrenciaLinhaColuna(idOcorrencia, linha, coluna)
+                    .orElseThrow(() -> e);
+            return new ResultadoAtivacaoSetor(setorBuscaEntityConverter.toDTO(vencedora), false);
+        }
+        return new ResultadoAtivacaoSetor(setorBuscaEntityConverter.toDTO(novo), true);
     }
 
     public List<SetorBuscaDTO> listarSetoresPorOcorrencia(Long idOcorrencia) {
@@ -79,29 +87,7 @@ public class SetorBuscaService {
         }
 
         SetorBusca setor = buscarEntidadePorId(idSetor);
-        
-        EquipeResgate equipe = null;
-        if (idEquipe != null && idEquipe > 0) {
-            equipe = equipeResgateRepository.findById(idEquipe)
-                    .filter(e -> !e.getFlExclusao())
-                    .orElse(null);
-        }
-
-        if (equipe == null) {
-            Usuario usuarioLogado = securityUtil.getUsuarioLogado();
-            equipe = equipeResgateRepository.buscarEquipeDoUsuario(usuarioLogado.getId())
-                    .orElseGet(() -> {
-                        List<EquipeResgate> ativas = equipeResgateRepository.listarEquipesAtivas();
-                        if (!ativas.isEmpty()) {
-                            return ativas.get(0);
-                        }
-                        EquipeResgate nova = new EquipeResgate();
-                        nova.setIdentificacaoEquipe("Equipe SAR Alpha (" + usuarioLogado.getNome() + ")");
-                        nova.setUsuarioLider(usuarioLogado);
-                        nova.setFlExclusao(Boolean.FALSE);
-                        return equipeResgateRepository.save(nova);
-                    });
-        }
+        EquipeResgate equipe = resolverEquipe(idEquipe);
 
         if (setor.getStatusSetor() != StatusSetorEnum.NAOV) {
             throw new RegraNegocioException("Apenas setores com status 'Não Verificado' podem ser assumidos por uma equipe.");
@@ -131,9 +117,37 @@ public class SetorBuscaService {
         StatusSetorEnum statusAtual = setor.getStatusSetor();
         validarTransicaoSetor(statusAtual, novoStatus);
 
+        if (statusAtual == StatusSetorEnum.BUSC && !securityUtil.isAdmin()) {
+            Long idEquipeCaller = resolverEquipe(null).getId();
+            if (setor.getEquipe() == null || !setor.getEquipe().getId().equals(idEquipeCaller)) {
+                throw new RegraNegocioException("Apenas a equipe responsável pelo setor pode concluí-lo.");
+            }
+        }
+
         setor.setStatusSetor(novoStatus);
         setor = setorBuscaRepository.save(setor);
         return setorBuscaEntityConverter.toDTO(setor);
+    }
+
+    private EquipeResgate resolverEquipe(Long idEquipe) {
+        if (idEquipe != null && idEquipe > 0) {
+            EquipeResgate equipe = equipeResgateRepository.findById(idEquipe)
+                    .filter(e -> !e.getFlExclusao())
+                    .orElse(null);
+            if (equipe != null) {
+                return equipe;
+            }
+        }
+
+        Usuario usuarioLogado = securityUtil.getUsuarioLogado();
+        return equipeResgateRepository.buscarEquipeDoUsuario(usuarioLogado.getId())
+                .orElseGet(() -> {
+                    EquipeResgate nova = new EquipeResgate();
+                    nova.setIdentificacaoEquipe("Equipe SAR Alpha (" + usuarioLogado.getNome() + ")");
+                    nova.setUsuarioLider(usuarioLogado);
+                    nova.setFlExclusao(Boolean.FALSE);
+                    return equipeResgateRepository.save(nova);
+                });
     }
 
     private void validarTransicaoSetor(StatusSetorEnum atual, StatusSetorEnum novo) {
@@ -157,5 +171,23 @@ public class SetorBuscaService {
         return setorBuscaRepository.findById(idSetor)
                 .filter(s -> !s.getFlExclusao())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Setor de busca não encontrado."));
+    }
+
+    public static class ResultadoAtivacaoSetor {
+        private final SetorBuscaDTO setor;
+        private final boolean criado;
+
+        public ResultadoAtivacaoSetor(SetorBuscaDTO setor, boolean criado) {
+            this.setor = setor;
+            this.criado = criado;
+        }
+
+        public SetorBuscaDTO getSetor() {
+            return setor;
+        }
+
+        public boolean isCriado() {
+            return criado;
+        }
     }
 }

@@ -6,19 +6,21 @@ public class SetorBuscaDTO {
     private Long idOcorrencia;
     private Long idEquipe;
     private String identificacaoEquipe;
-    private String codigoBloco;
+    private Integer linha;
+    private Integer coluna;
     private String statusSetor;
     private String statusSetorDescricao;
 
     public SetorBuscaDTO() {
     }
 
-    public SetorBuscaDTO(Long idSetor, Long idOcorrencia, Long idEquipe, String identificacaoEquipe, String codigoBloco, String statusSetor, String statusSetorDescricao) {
+    public SetorBuscaDTO(Long idSetor, Long idOcorrencia, Long idEquipe, String identificacaoEquipe, Integer linha, Integer coluna, String statusSetor, String statusSetorDescricao) {
         this.idSetor = idSetor;
         this.idOcorrencia = idOcorrencia;
         this.idEquipe = idEquipe;
         this.identificacaoEquipe = identificacaoEquipe;
-        this.codigoBloco = codigoBloco;
+        this.linha = linha;
+        this.coluna = coluna;
         this.statusSetor = statusSetor;
         this.statusSetorDescricao = statusSetorDescricao;
     }
@@ -55,12 +57,20 @@ public class SetorBuscaDTO {
         this.identificacaoEquipe = identificacaoEquipe;
     }
 
-    public String getCodigoBloco() {
-        return codigoBloco;
+    public Integer getLinha() {
+        return linha;
     }
 
-    public void setCodigoBloco(String codigoBloco) {
-        this.codigoBloco = codigoBloco;
+    public void setLinha(Integer linha) {
+        this.linha = linha;
+    }
+
+    public Integer getColuna() {
+        return coluna;
+    }
+
+    public void setColuna(Integer coluna) {
+        this.coluna = coluna;
     }
 
     public String getStatusSetor() {

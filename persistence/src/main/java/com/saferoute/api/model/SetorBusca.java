@@ -10,8 +10,15 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 @Entity
-@Table(name = "sfrSetorBusca")
+@Table(
+    name = "sfrSetorBusca",
+    uniqueConstraints = @UniqueConstraint(
+        name = "ukSetorOcorrenciaCelula",
+        columnNames = {"idOcorrencia", "linha", "coluna"}
+    )
+)
 @AttributeOverride(name = "id", column = @Column(name = "idSetor"))
 public class SetorBusca extends BaseEntity {
 
@@ -23,8 +30,11 @@ public class SetorBusca extends BaseEntity {
     @JoinColumn(name = "idEquipe")
     private EquipeResgate equipe;
 
-    @Column(name = "codigoBloco", nullable = false, length = 20)
-    private String codigoBloco; // Ex: A1, A2, B1
+    @Column(name = "linha", nullable = false)
+    private Integer linha;
+
+    @Column(name = "coluna", nullable = false)
+    private Integer coluna;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "statusSetor", nullable = false, length = 4)
@@ -49,12 +59,20 @@ public class SetorBusca extends BaseEntity {
         this.equipe = equipe;
     }
 
-    public String getCodigoBloco() {
-        return codigoBloco;
+    public Integer getLinha() {
+        return linha;
     }
 
-    public void setCodigoBloco(String codigoBloco) {
-        this.codigoBloco = codigoBloco;
+    public void setLinha(Integer linha) {
+        this.linha = linha;
+    }
+
+    public Integer getColuna() {
+        return coluna;
+    }
+
+    public void setColuna(Integer coluna) {
+        this.coluna = coluna;
     }
 
     public StatusSetorEnum getStatusSetor() {

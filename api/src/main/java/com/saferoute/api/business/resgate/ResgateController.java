@@ -3,7 +3,7 @@ package com.saferoute.api.business.resgate;
 import com.saferoute.api.business.ocorrencia.OcorrenciaEmergenciaService;
 import com.saferoute.api.business.setor.SetorBuscaService;
 import com.saferoute.api.dto.AtualizarStatusOcorrenciaDTO;
-import com.saferoute.api.dto.DividirSetoresDTO;
+import com.saferoute.api.dto.AtivarSetorDTO;
 import com.saferoute.api.dto.EquipeResgateDTO;
 import com.saferoute.api.dto.OcorrenciaDetalheDTO;
 import com.saferoute.api.dto.OcorrenciaEmergenciaDTO;
@@ -62,13 +62,14 @@ public class ResgateController {
     }
 
     // RF12 / CT23
-    @PostMapping("/ocorrencias/{idOcorrencia}/setores")
-    public ResponseEntity<List<SetorBuscaDTO>> dividirAreaEmSetores(
+    @PostMapping("/ocorrencias/{idOcorrencia}/setores/ativar")
+    public ResponseEntity<SetorBuscaDTO> ativarSetor(
             @PathVariable Long idOcorrencia,
-            @Valid @RequestBody DividirSetoresDTO dto) {
-        dto.setIdOcorrencia(idOcorrencia);
-        List<SetorBuscaDTO> setores = setorBuscaService.dividirAreaEmSetores(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(setores);
+            @Valid @RequestBody AtivarSetorDTO dto) {
+        SetorBuscaService.ResultadoAtivacaoSetor resultado =
+                setorBuscaService.ativarSetor(idOcorrencia, dto.getLinha(), dto.getColuna());
+        HttpStatus status = resultado.isCriado() ? HttpStatus.CREATED : HttpStatus.OK;
+        return ResponseEntity.status(status).body(resultado.getSetor());
     }
 
     @GetMapping("/ocorrencias/{idOcorrencia}/setores")

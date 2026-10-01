@@ -42,6 +42,7 @@ public class EquipeResgateRepositoryImpl implements EquipeResgateRepositoryCusto
 
         sql.append("select e ");
         sql.append("from EquipeResgate e ");
+        sql.append("left join fetch e.usuarioLider l ");
         sql.append("where 1 = 1 ");
         sql.append(" and e.flExclusao = false ");
         sql.append(" and (e.usuarioLider.id = :idUsuario ");
