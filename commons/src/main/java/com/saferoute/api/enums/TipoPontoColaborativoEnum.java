@@ -2,6 +2,7 @@ package com.saferoute.api.enums;
 
 public enum TipoPontoColaborativoEnum {
     AGUA("Fonte de Água"),
+    CACH("Cachoeira"),
     ABRG("Abrigo"),
     PERG("Perigo"),
     DESM("Desmoronamento"),
