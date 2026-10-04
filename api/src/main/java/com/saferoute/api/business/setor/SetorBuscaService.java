@@ -42,7 +42,7 @@ public class SetorBuscaService {
 
     @Transactional
     public ResultadoAtivacaoSetor ativarSetor(Long idOcorrencia, Integer linha, Integer coluna) {
-        if (!securityUtil.isEquipeResgateOuAdmin()) {
+        if (!securityUtil.podeAtuarNaBusca()) {
             throw new NaoAutorizadoException("Apenas membros da equipe de resgate podem ativar setores de busca.");
         }
 
@@ -73,7 +73,7 @@ public class SetorBuscaService {
     }
 
     public List<SetorBuscaDTO> listarSetoresPorOcorrencia(Long idOcorrencia) {
-        if (!securityUtil.isEquipeResgateOuAdmin()) {
+        if (!securityUtil.podeAtuarNaBusca()) {
             throw new NaoAutorizadoException("Acesso restrito a membros da equipe de resgate.");
         }
         List<SetorBusca> setores = setorBuscaRepository.listarPorOcorrencia(idOcorrencia);
@@ -82,7 +82,7 @@ public class SetorBuscaService {
 
     @Transactional
     public SetorBuscaDTO assumirSetor(Long idSetor, Long idEquipe) {
-        if (!securityUtil.isEquipeResgateOuAdmin()) {
+        if (!securityUtil.podeAtuarNaBusca()) {
             throw new NaoAutorizadoException("Apenas membros da equipe de resgate podem assumir setores de busca.");
         }
 
@@ -102,7 +102,7 @@ public class SetorBuscaService {
 
     @Transactional
     public SetorBuscaDTO atualizarStatusSetor(Long idSetor, String novoStatusStr) {
-        if (!securityUtil.isEquipeResgateOuAdmin()) {
+        if (!securityUtil.podeAtuarNaBusca()) {
             throw new NaoAutorizadoException("Apenas membros da equipe de resgate podem atualizar o status do setor.");
         }
 

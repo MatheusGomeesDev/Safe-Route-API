@@ -1,0 +1,2 @@
+ALTER TABLE "sfrMembroEquipe"
+    ADD COLUMN IF NOT EXISTS "statusMembro" VARCHAR(4) NOT NULL DEFAULT 'APRO';

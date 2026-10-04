@@ -46,7 +46,7 @@ public class EquipeResgateRepositoryImpl implements EquipeResgateRepositoryCusto
         sql.append("where 1 = 1 ");
         sql.append(" and e.flExclusao = false ");
         sql.append(" and (e.usuarioLider.id = :idUsuario ");
-        sql.append("      or exists (select m from MembroEquipe m where m.equipe = e and m.usuario.id = :idUsuario and m.flExclusao = false)) ");
+        sql.append("      or exists (select m from MembroEquipe m where m.equipe = e and m.usuario.id = :idUsuario and m.flExclusao = false and m.statusMembro = com.saferoute.api.enums.StatusMembroEnum.APRO)) ");
         params.put("idUsuario", idUsuario);
 
         TypedQuery<EquipeResgate> query = entityManager.createQuery(sql.toString(), EquipeResgate.class);

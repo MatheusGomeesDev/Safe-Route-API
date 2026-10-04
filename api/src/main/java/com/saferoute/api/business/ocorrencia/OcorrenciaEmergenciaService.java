@@ -117,8 +117,13 @@ public class OcorrenciaEmergenciaService {
         return ocorrenciaEmergenciaEntityConverter.toDTOList(lista);
     }
 
+    public List<OcorrenciaEmergenciaDTO> listarOcorrenciasAtivasPublico() {
+        List<OcorrenciaEmergencia> lista = ocorrenciaEmergenciaRepository.listarOcorrenciasAtivas();
+        return ocorrenciaEmergenciaEntityConverter.toDTOList(lista);
+    }
+
     public OcorrenciaDetalheDTO buscarDetalhesOcorrencia(Long idOcorrencia) {
-        if (!securityUtil.isEquipeResgateOuAdmin()) {
+        if (!securityUtil.podeAtuarNaBusca()) {
             throw new NaoAutorizadoException("Acesso restrito a membros autorizados da equipe de resgate.");
         }
 

@@ -40,7 +40,6 @@ public class SecurityConfigurations {
                     req.requestMatchers(HttpMethod.POST, "/api/auth/cadastro").permitAll();
                     req.requestMatchers("/api/public/**").permitAll();
                     req.requestMatchers("/error").permitAll();
-                    req.requestMatchers("/api/resgate/**").hasAnyRole("RESG", "ADMN");
                     req.anyRequest().authenticated();
                 })
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
