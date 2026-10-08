@@ -16,9 +16,17 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class SecurityFilter extends OncePerRequestFilter {
+
+    private static final long CACHE_TTL_MILLIS = 30_000;
+
+    private final ConcurrentHashMap<String, CacheEntry> cacheUsuarioPorLogin = new ConcurrentHashMap<>();
+
+    private record CacheEntry(Usuario usuario, long expiraEm) {
+    }
 
     @Autowired
     private TokenService tokenService;
@@ -35,7 +43,7 @@ public class SecurityFilter extends OncePerRequestFilter {
         if (tokenJWT != null) {
             String login = tokenService.validarToken(tokenJWT);
             if (login != null) {
-                Optional<Usuario> usuarioOpt = usuarioRepository.buscarPorEmailAtivo(login);
+                Optional<Usuario> usuarioOpt = buscarUsuarioComCache(login);
                 if (usuarioOpt.isPresent()) {
                     Usuario usuario = usuarioOpt.get();
                     String role = "ROLE_" + usuario.getPerfil().getNomePerfil().name();
@@ -48,6 +56,22 @@ public class SecurityFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private Optional<Usuario> buscarUsuarioComCache(String login) {
+        long agora = System.currentTimeMillis();
+        CacheEntry cacheado = cacheUsuarioPorLogin.get(login);
+        if (cacheado != null && cacheado.expiraEm() > agora) {
+            return Optional.of(cacheado.usuario());
+        }
+
+        Optional<Usuario> usuarioOpt = usuarioRepository.buscarPorEmailAtivo(login);
+        if (usuarioOpt.isPresent()) {
+            cacheUsuarioPorLogin.put(login, new CacheEntry(usuarioOpt.get(), agora + CACHE_TTL_MILLIS));
+        } else {
+            cacheUsuarioPorLogin.remove(login);
+        }
+        return usuarioOpt;
     }
 
     private String recuperarToken(HttpServletRequest request) {

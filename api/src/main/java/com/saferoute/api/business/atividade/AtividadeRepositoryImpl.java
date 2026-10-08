@@ -68,6 +68,7 @@ public class AtividadeRepositoryImpl implements AtividadeRepositoryCustom {
 
         sql.append("select a ");
         sql.append("from Atividade a ");
+        sql.append("join fetch a.usuario u ");
         sql.append("where 1 = 1 ");
         sql.append(" and a.flExclusao = false ");
         sql.append(" and lower(a.trilhaRegiao) = lower(:trilhaRegiao) ");
