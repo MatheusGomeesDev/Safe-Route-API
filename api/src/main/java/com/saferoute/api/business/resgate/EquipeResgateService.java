@@ -42,11 +42,14 @@ public class EquipeResgateService {
     @Autowired
     private SecurityUtil securityUtil;
 
+    // readOnly: montarDTOCompleto lê membro.getUsuario() (LAZY); sem transação a sessão já fechou
+    @Transactional(readOnly = true)
     public List<EquipeResgateDTO> listarEquipesAtivas() {
         List<EquipeResgate> equipes = equipeResgateRepository.listarEquipesAtivas();
         return equipes.stream().map(this::montarDTOCompleto).collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public EquipeResgateDTO buscarMinhaEquipe() {
         Long idUsuario = securityUtil.getIdUsuarioLogado();
         EquipeResgate equipe = equipeResgateRepository.buscarEquipeDoUsuario(idUsuario)
@@ -94,6 +97,7 @@ public class EquipeResgateService {
         return montarSolicitacaoDTO(solicitacao);
     }
 
+    @Transactional(readOnly = true)
     public List<SolicitacaoMembroDTO> listarSolicitacoesPendentes(Long idEquipe) {
         EquipeResgate equipe = buscarEntidadePorId(idEquipe);
         validarLiderOuStaff(equipe);
@@ -158,9 +162,21 @@ public class EquipeResgateService {
         List<MembroEquipe> membros = membroEquipeRepository
                 .findByEquipeIdAndStatusMembroAndFlExclusaoFalse(equipe.getId(), StatusMembroEnum.APRO);
         List<UsuarioDTO> usuarios = membros.stream()
-                .map(m -> usuarioEntityConverter.toDTO(m.getUsuario()))
+                .map(m -> resumoMembro(m.getUsuario()))
                 .collect(Collectors.toList());
         dto.setMembros(usuarios);
         return dto;
+    }
+
+    // RN03 / LGPD: a lista de equipes é visível a qualquer usuário autenticado, então cada membro
+    // sai apenas com id, nome e perfil (sem e-mail, data de nascimento, cidade ou endereço).
+    private UsuarioDTO resumoMembro(Usuario usuario) {
+        UsuarioDTO resumo = new UsuarioDTO();
+        resumo.setIdUsuario(usuario.getId());
+        resumo.setNome(usuario.getNome());
+        if (usuario.getPerfil() != null && usuario.getPerfil().getNomePerfil() != null) {
+            resumo.setNomePerfil(usuario.getPerfil().getNomePerfil().name());
+        }
+        return resumo;
     }
 }
