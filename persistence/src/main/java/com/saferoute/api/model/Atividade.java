@@ -30,6 +30,9 @@ public class Atividade extends BaseEntity {
     @Column(name = "previsaoRetorno", nullable = false)
     private LocalDateTime previsaoRetorno;
 
+    @Column(name = "horarioFim")
+    private LocalDateTime horarioFim;
+
     @Column(name = "possuiAcampamento", nullable = false)
     private Boolean possuiAcampamento = Boolean.FALSE;
 
@@ -79,6 +82,14 @@ public class Atividade extends BaseEntity {
 
     public void setPrevisaoRetorno(LocalDateTime previsaoRetorno) {
         this.previsaoRetorno = previsaoRetorno;
+    }
+
+    public LocalDateTime getHorarioFim() {
+        return horarioFim;
+    }
+
+    public void setHorarioFim(LocalDateTime horarioFim) {
+        this.horarioFim = horarioFim;
     }
 
     public Boolean getPossuiAcampamento() {

@@ -10,6 +10,7 @@ public class AtividadeDTO {
     private String trilhaRegiao;
     private LocalDateTime horarioInicio;
     private LocalDateTime previsaoRetorno;
+    private LocalDateTime horarioFim;
     private Boolean possuiAcampamento;
     private Integer quantidadeParticipantes;
     private Boolean presencaMenores;
@@ -66,6 +67,14 @@ public class AtividadeDTO {
 
     public void setPrevisaoRetorno(LocalDateTime previsaoRetorno) {
         this.previsaoRetorno = previsaoRetorno;
+    }
+
+    public LocalDateTime getHorarioFim() {
+        return horarioFim;
+    }
+
+    public void setHorarioFim(LocalDateTime horarioFim) {
+        this.horarioFim = horarioFim;
     }
 
     public Boolean getPossuiAcampamento() {

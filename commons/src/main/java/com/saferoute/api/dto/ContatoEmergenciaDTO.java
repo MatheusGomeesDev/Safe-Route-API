@@ -1,6 +1,7 @@
 package com.saferoute.api.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class ContatoEmergenciaDTO {
@@ -13,6 +14,8 @@ public class ContatoEmergenciaDTO {
     private String nomeContato;
 
     @NotBlank(message = "O telefone de contato é obrigatório")
+    // Somente dígitos, com DDD: 10 a 13 dígitos (fixo, celular e com código do país 55).
+    @Pattern(regexp = "^\\d{10,13}$", message = "Telefone inválido: informe somente números, com DDD (10 a 13 dígitos)")
     @Size(max = 30, message = "O telefone de contato não pode exceder 30 caracteres")
     private String telefoneContato;
 

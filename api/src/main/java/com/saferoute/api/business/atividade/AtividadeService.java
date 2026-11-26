@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -85,6 +86,7 @@ public class AtividadeService {
         }
 
         atividade.setStatusAtividade(StatusAtividadeEnum.FINA);
+        atividade.setHorarioFim(LocalDateTime.now());
         atividade = atividadeRepository.save(atividade);
         return atividadeEntityConverter.toDTO(atividade);
     }
@@ -131,8 +133,10 @@ public class AtividadeService {
         long totalValidas = 0;
 
         for (Atividade a : concluidas) {
-            if (a.getHorarioInicio() != null && a.getDataAlteracao() != null) {
-                long minutos = Duration.between(a.getHorarioInicio(), a.getDataAlteracao()).toMinutes();
+            // horarioFim é o término real; atividades finalizadas antes do V005 caem na data de alteração.
+            LocalDateTime fim = a.getHorarioFim() != null ? a.getHorarioFim() : a.getDataAlteracao();
+            if (a.getHorarioInicio() != null && fim != null) {
+                long minutos = Duration.between(a.getHorarioInicio(), fim).toMinutes();
                 if (minutos > 0) {
                     somaMinutos += minutos;
                     totalValidas++;

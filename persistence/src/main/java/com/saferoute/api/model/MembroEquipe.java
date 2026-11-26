@@ -25,7 +25,7 @@ public class MembroEquipe extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "statusMembro", nullable = false, length = 4)
-    private StatusMembroEnum statusMembro = StatusMembroEnum.APRO;
+    private StatusMembroEnum statusMembro = StatusMembroEnum.PEND;
 
     public MembroEquipe() {
     }

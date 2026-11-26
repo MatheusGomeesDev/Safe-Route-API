@@ -30,9 +30,11 @@ public class GrupoController {
     @Autowired
     private EquipeResgateService equipeResgateService;
 
+    // RN03 / RNF01: a lista expõe nome e localização da vítima, então só é entregue
+    // a Equipe de Resgate ou Administrador (os demais perfis recebem 403).
     @GetMapping("/ocorrencias")
-    public ResponseEntity<List<OcorrenciaEmergenciaDTO>> listarOcorrenciasPublico() {
-        return ResponseEntity.ok(ocorrenciaEmergenciaService.listarOcorrenciasAtivasPublico());
+    public ResponseEntity<List<OcorrenciaEmergenciaDTO>> listarOcorrencias() {
+        return ResponseEntity.ok(ocorrenciaEmergenciaService.listarOcorrenciasAtivas());
     }
 
     @GetMapping("/equipes")
