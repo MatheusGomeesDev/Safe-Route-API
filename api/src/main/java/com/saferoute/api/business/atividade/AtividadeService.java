@@ -67,6 +67,9 @@ public class AtividadeService {
             throw new RegraNegocioException("Apenas atividades previamente preparadas podem ser iniciadas.");
         }
 
+        // O horário informado no preparo é só o planejado: o cronômetro do app e o tempo
+        // médio da trilha (RN09) contam a partir do início real, que é agora.
+        atividade.setHorarioInicio(LocalDateTime.now());
         atividade.setStatusAtividade(StatusAtividadeEnum.INCD);
         atividade = atividadeRepository.save(atividade);
         return atividadeEntityConverter.toDTO(atividade);

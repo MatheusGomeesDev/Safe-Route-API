@@ -52,6 +52,27 @@ class AtividadeEquipeRegrasTest {
     }
 
     @Test
+    void iniciarAtividadeUsaHorarioRealEmVezDoPlanejado() {
+        Usuario dono = new Usuario();
+        dono.setId(1L);
+        Atividade atividade = new Atividade();
+        atividade.setId(4L);
+        atividade.setUsuario(dono);
+        atividade.setStatusAtividade(StatusAtividadeEnum.PREP);
+        atividade.setFlExclusao(Boolean.FALSE);
+        atividade.setHorarioInicio(LocalDateTime.now().minusHours(5)); // planejado bem antes
+        when(securityUtil.getUsuarioLogado()).thenReturn(dono);
+        when(atividadeRepository.findById(4L)).thenReturn(Optional.of(atividade));
+        when(atividadeRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        LocalDateTime antes = LocalDateTime.now();
+        atividadeService.iniciarAtividade(4L);
+
+        assertThat(atividade.getStatusAtividade()).isEqualTo(StatusAtividadeEnum.INCD);
+        assertThat(atividade.getHorarioInicio()).isAfterOrEqualTo(antes);
+    }
+
+    @Test
     void novoMembroDeEquipeComecaPendente() {
         assertThat(new MembroEquipe().getStatusMembro()).isEqualTo(StatusMembroEnum.PEND);
     }
