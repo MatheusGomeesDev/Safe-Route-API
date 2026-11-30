@@ -36,8 +36,11 @@ CREATE TEMP TABLE _u (id bigint, perfil bigint, nome text, email text, nasc date
 INSERT INTO _u VALUES
  -- administração
  (1,  3,'Administrador SafeRoute','admin@rotasegura.test','1990-01-01','Curitiba','Rua XV de Novembro, 1000 - Centro','2026-08-01 09:00'),
- -- contas de demonstração (para usar ao vivo na apresentação)
- (120,1,'Trilheiro Demonstração','trilheiro.demo@rotasegura.test','1998-06-15','Curitiba','Av. Visconde de Guarapuava, 2500 - Centro','2026-08-05 10:00'),
+ -- contas da apresentação
+ --   120: trilheiro apresentado (histórico grande, sem atividade ativa: prepara/inicia/SOS ao vivo)
+ --   121: celular que fica com a banca (histórico curto, livre, pedido pendente na Equipe Alfa)
+ (120,1,'Leonardo Martins','trilheiro@rotasegura.test','1998-06-15','Curitiba','Av. Visconde de Guarapuava, 2500 - Centro','2026-08-02 10:00'),
+ (121,1,'Banca Avaliadora','banca@rotasegura.test','1980-01-01','Curitiba','Rua Imaculada Conceição, 1155 - Prado Velho','2026-11-28 09:00'),
  (220,2,'Resgatista Demonstração','resgate.demo@rotasegura.test','1989-03-22','Curitiba','Rua Marechal Deodoro, 630 - Centro','2026-08-05 10:05'),
  -- trilheiros
  (101,1,'Ana Paula Ribeiro','ana.ribeiro@rotasegura.test','1996-03-14','Curitiba','Rua Itupava, 1240 - Alto da XV','2026-08-20 19:12'),
@@ -72,8 +75,11 @@ SELECT id, perfil, nome, email, '$2a$10$k37lVQfvm4.3wW62wO3tOewLBipQy6g0TkxMbtaQ
 
 -- 3) Contatos de emergência (só dígitos, com DDD) --------------------------------------
 INSERT INTO "sfrContatoEmergencia" ("idUsuario","nomeContato","telefoneContato","dataCadastro") VALUES
- (120,'Contato Demonstração (família)','41999990001','2026-08-05 10:02'),
- (120,'Clube de Montanhismo (secretaria)','4132245090','2026-08-05 10:03'),
+ (120,'Cristina Martins (mãe)','41998871234','2026-08-02 10:05'),
+ (120,'Júlia Bastos (namorada)','41991456782','2026-08-02 10:06'),
+ (120,'Clube de Montanhismo (secretaria)','4132245090','2026-08-02 10:07'),
+ (121,'Coordenação do Curso','4133301234','2026-11-28 09:05'),
+ (121,'Contato de Emergência da Banca','41999990001','2026-11-28 09:06'),
  (101,'Helena Ribeiro (mãe)','41998214477','2026-08-20 19:20'),
  (101,'Gustavo Prado (namorado)','41991037852','2026-08-20 19:21'),
  (102,'Sandra Ferreira (mãe)','41997456120','2026-08-22 21:45'),
@@ -99,21 +105,32 @@ INSERT INTO "sfrContatoEmergencia" ("idUsuario","nomeContato","telefoneContato",
 INSERT INTO "sfrEquipeResgate" ("idEquipe","idUsuarioLider","identificacaoEquipe","dataCadastro") VALUES
  (1, 202, 'Equipe Alfa - Serra do Mar',    '2026-08-18 10:00'),
  (2, 201, 'Equipe Bravo - Pico Paraná',    '2026-08-18 10:30'),
- (3, 207, 'Equipe Charlie - Litoral',      '2026-08-22 17:00');
+ (3, 207, 'Equipe Charlie - Litoral',      '2026-08-22 17:00'),
+ (4,   1, 'Coordenação SafeRoute',         '2026-08-01 09:30');
 
+-- Pedidos PENDENTES de propósito em todas as equipes: o admin aprova/recusa ao vivo
+-- (inclusive o da conta da banca, na Equipe Alfa).
 INSERT INTO "sfrMembroEquipe" ("idEquipe","idUsuario","statusMembro","dataCadastro") VALUES
  (1, 202, 'APRO', '2026-08-18 10:00'),
  (1, 203, 'APRO', '2026-08-19 15:00'),
  (1, 204, 'APRO', '2026-08-19 16:00'),
  (1, 220, 'APRO', '2026-08-05 11:00'),
+ (1, 121, 'PEND', '2026-11-28 09:10'),
+ (1, 114, 'PEND', '2026-11-27 19:22'),
  (2, 201, 'APRO', '2026-08-18 10:30'),
  (2, 205, 'APRO', '2026-08-20 09:00'),
  (2, 206, 'APRO', '2026-08-21 10:30'),
  (2, 106, 'PEND', '2026-11-20 20:14'),
+ (2, 115, 'PEND', '2026-11-26 08:40'),
  (3, 207, 'APRO', '2026-08-22 17:00'),
  (3, 208, 'APRO', '2026-08-23 10:00'),
  (3, 110, 'RECU', '2026-10-02 18:40'),
- (3, 112, 'PEND', '2026-11-24 07:55');
+ (3, 112, 'PEND', '2026-11-24 07:55'),
+ (4,   1, 'APRO', '2026-08-01 09:30'),
+ (4, 203, 'APRO', '2026-08-20 14:00'),
+ (4, 206, 'APRO', '2026-08-21 11:00'),
+ (4, 208, 'APRO', '2026-08-23 11:00'),
+ (4, 116, 'PEND', '2026-11-25 21:03');
 
 -- 5) Trilhas (ponto de partida -> ponto final) -----------------------------------------
 -- dur = duração típica em minutos (ida e volta)
@@ -137,7 +154,7 @@ CREATE TEMP TABLE _atv (id bigint, usu bigint, trilha int, ini timestamp, dur in
 
 WITH usuarios AS (
   SELECT usu, row_number() OVER (ORDER BY usu) - 1 AS idx
-    FROM (VALUES (101),(102),(103),(104),(105),(106),(107),(108),(109),(110),(111),(112),(113),(114),(115),(116),(120)) v(usu)
+    FROM (VALUES (101),(102),(103),(104),(105),(106),(107),(108),(109),(110),(111),(112),(113),(114),(115),(116)) v(usu)
 )
 INSERT INTO _atv
 SELECT 1000 + n,
@@ -152,8 +169,45 @@ SELECT 1000 + n,
        'FINA',
        NULL
   FROM generate_series(1, 66) n
-  JOIN usuarios u ON u.idx = (n * 7) % 17
+  JOIN usuarios u ON u.idx = (n * 7) % 16
   JOIN _trilha t ON t.cod = 1 + (n * 5) % 12;
+
+-- Leonardo (conta apresentada): 18 trilhas finalizadas, passando por todas as 12.
+-- (id, trilha, início, fator de duração, participantes, menores, idades)
+INSERT INTO _atv
+SELECT v.id, 120, v.trilha, v.ini, (t.dur * v.fator)::int, t.acamp, v.part, v.menores, v.idades, 'FINA', NULL
+  FROM (VALUES
+         (3001, 3, timestamp '2026-08-03 07:10', 0.95, 2, false, NULL),
+         (3002, 5, timestamp '2026-08-10 06:40', 1.05, 3, false, NULL),
+         (3003, 2, timestamp '2026-08-16 05:50', 1.00, 2, false, NULL),
+         (3004, 8, timestamp '2026-08-24 08:30', 0.90, 4, true,  '9, 12'),
+         (3005, 4, timestamp '2026-08-31 06:15', 1.10, 2, false, NULL),
+         (3006, 1, timestamp '2026-09-06 04:45', 0.97, 2, false, NULL),
+         (3007, 9, timestamp '2026-09-14 07:00', 1.02, 3, false, NULL),
+         (3008,11, timestamp '2026-09-20 09:15', 0.88, 5, true,  '7, 10, 13'),
+         (3009,10, timestamp '2026-09-27 04:30', 1.08, 2, false, NULL),
+         (3010, 6, timestamp '2026-10-04 06:20', 0.94, 1, false, NULL),
+         (3011,12, timestamp '2026-10-11 07:40', 1.00, 2, false, NULL),
+         (3012, 7, timestamp '2026-10-18 05:55', 0.92, 2, false, NULL),
+         (3013, 3, timestamp '2026-10-25 07:05', 0.85, 1, false, NULL),
+         (3014, 2, timestamp '2026-11-01 05:40', 1.12, 3, false, NULL),
+         (3015, 5, timestamp '2026-11-08 06:30', 0.91, 2, false, NULL),
+         (3016, 4, timestamp '2026-11-15 06:00', 0.98, 4, false, NULL),
+         (3017, 1, timestamp '2026-11-21 04:50', 0.93, 3, false, NULL),
+         (3018, 9, timestamp '2026-11-28 07:20', 0.96, 2, false, NULL)
+       ) v(id, trilha, ini, fator, part, menores, idades)
+  JOIN _trilha t ON t.cod = v.trilha;
+
+-- Conta da banca: histórico curto.
+INSERT INTO _atv
+SELECT v.id, 121, v.trilha, v.ini, (t.dur * v.fator)::int, t.acamp, v.part, false, NULL, 'FINA', NULL
+  FROM (VALUES
+         (3101, 3, timestamp '2026-10-12 08:00', 1.05, 2),
+         (3102,11, timestamp '2026-10-26 09:30', 0.95, 3),
+         (3103, 5, timestamp '2026-11-09 07:15', 1.00, 2),
+         (3104, 8, timestamp '2026-11-23 08:45', 0.92, 2)
+       ) v(id, trilha, ini, fator, part)
+  JOIN _trilha t ON t.cod = v.trilha;
 
 -- Situações "ao vivo", relativas ao horário de carga (LOCALTIMESTAMP)
 INSERT INTO _atv VALUES
@@ -228,7 +282,8 @@ SELECT o.id, a.id, o.resp,
          (502, 1019, 201, 'Queda em trecho de rocha molhada, escoriações leves. Equipe Bravo acompanhou até o estacionamento.'),
          (503, 1031, 207, 'Grupo perdido após a bifurcação, sem sinal de celular. Localizado pela Equipe Charlie ao anoitecer.'),
          (504, 1044, 202, 'Hipotermia leve após chuva forte no cume. Abrigada e conduzida para a descida pela Equipe Alfa.'),
-         (505, 1058, 201, 'Desidratação e cãibras na subida. Atendida no local e liberada para descer acompanhada.')
+         (505, 1058, 201, 'Desidratação e cãibras na subida. Atendida no local e liberada para descer acompanhada.'),
+         (506, 3009, 201, 'Leonardo acionou o SOS com hipotermia leve após frente fria no Ciririca. Equipe Bravo chegou em 2h10 e acompanhou a descida.')
        ) o(id, atv, resp, obs)
   JOIN _atv a ON a.id = o.atv
   JOIN _trilha t ON t.cod = a.trilha;
@@ -317,7 +372,16 @@ INSERT INTO "sfrPontoColaborativo" ("idUsuario","tipoPonto","descricao","latitud
  (115,'ABRG','Casa de pedra do Itupava, abrigo histórico',                   -25.4300,-48.9900,'2026-11-05 10:30',true, '2026-11-05 10:30'),
  (116,'AGUA','Riacho do Marumbi, ótimo para reabastecer',                    -25.4440,-48.9280,'2026-11-09 07:50',true, '2026-11-09 07:50'),
  (116,'BLOQ','Deslizamento fechou a variante do Abrolhos (temporário)',      -25.4475,-48.9170,'2026-11-09 11:15',false,'2026-11-09 11:15'),
- (120,'CACH','Cachoeirinha a 10 min da trilha principal (demonstração)',     -25.3880,-49.0080,'2026-11-10 09:00',true, '2026-11-10 09:00'),
+ (120,'CACH','Cachoeirinha a 10 min da trilha principal do Anhangava',     -25.3880,-49.0080,'2026-08-03 08:20',true, '2026-08-03 08:20'),
+ (120,'AGUA','Bica no início da subida do Morro do Canal',                  -25.4985,-48.9862,'2026-08-10 07:05',true, '2026-08-10 07:05'),
+ (120,'PERG','Trecho de lajes lisas no Marumbi; evitar com chuva',           -25.4455,-48.9240,'2026-08-16 08:40',true, '2026-08-16 08:40'),
+ (120,'ABRG','Abrigo de pedra no Itupava, cabe um grupo de 8',              -25.4210,-49.0150,'2026-08-31 09:10',true, '2026-08-31 09:10'),
+ (120,'ALTC','Trilha do A1 foi desviada pela direita após deslizamento',     -25.2350,-48.8170,'2026-09-06 07:30',true, '2026-09-06 07:30'),
+ (120,'CACH','Poço com cachoeira no Mãe Catira, ótimo para banho',          -25.3440,-48.8840,'2026-09-14 10:15',true, '2026-09-14 10:15'),
+ (120,'DESM','Barranco instável na subida do Ciririca',                     -25.2650,-48.8320,'2026-09-27 08:05',true, '2026-09-27 08:05'),
+ (120,'BLOQ','Bambuzal caído fechando a trilha do Getúlio (já liberado)',  -25.1480,-48.8570,'2026-10-11 09:00',false,'2026-10-11 09:00'),
+ (120,'AGUA','Riacho antes da bifurcação Itapiroca/Caratuva',               -25.2310,-48.8280,'2026-10-18 07:20',true, '2026-10-18 07:20'),
+ (121,'CACH','Mirante da cachoeira do Salto Morato',                        -25.1760,-48.2915,'2026-10-26 10:30',true, '2026-10-26 10:30'),
  (203,'PERG','Área sem sinal de celular: avisar o grupo antes de entrar',     -25.2400,-48.8250,'2026-09-30 16:00',true, '2026-09-30 16:00'),
  (207,'ABRG','Base da Equipe Charlie no Salto Morato (rádio VHF)',           -25.1790,-48.2970,'2026-08-25 09:00',true, '2026-08-25 09:00'),
  (202,'ALTC','Rota de evacuação pela Fazenda Pico Paraná',                   -25.2250,-48.8200,'2026-09-05 10:00',true, '2026-09-05 10:00');
