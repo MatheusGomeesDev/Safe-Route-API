@@ -1,0 +1,13 @@
+**/target
+.git
+.idea
+.settings
+.vscode
+*.log
+.mvn
+
+.env
+.env.*
+!.env.example
+db_seed/README.md
+docs

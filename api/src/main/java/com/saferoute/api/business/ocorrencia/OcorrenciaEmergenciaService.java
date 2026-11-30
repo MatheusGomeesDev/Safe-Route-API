@@ -88,7 +88,7 @@ public class OcorrenciaEmergenciaService {
         ocorrencia.setAtividade(atividade);
         ocorrencia.setLatitudeEmergencia(dto.getLatitudeEmergencia());
         ocorrencia.setLongitudeEmergencia(dto.getLongitudeEmergencia());
-        ocorrencia.setDataHoraAcionamento(LocalDateTime.now());
+        ocorrencia.setDataHoraAcionamento(horarioAcionamento(dto.getDataHoraAcionamento()));
         ocorrencia.setStatusOcorrencia(StatusOcorrenciaEnum.ABER);
         ocorrencia.setObservacoes(dto.getObservacoes());
         ocorrencia.setFlExclusao(Boolean.FALSE);
@@ -107,6 +107,18 @@ public class OcorrenciaEmergenciaService {
         }
 
         return ocorrenciaEmergenciaEntityConverter.toDTO(ocorrencia);
+    }
+
+    /**
+     * SOS enviado offline chega depois: vale o horário em que foi acionado no celular.
+     * Sem horário, ou com horário no futuro (relógio do aparelho adiantado), usa o do servidor.
+     */
+    static LocalDateTime horarioAcionamento(LocalDateTime informado) {
+        LocalDateTime agora = LocalDateTime.now();
+        if (informado == null || informado.isAfter(agora)) {
+            return agora;
+        }
+        return informado;
     }
 
     public List<OcorrenciaEmergenciaDTO> listarOcorrenciasAtivas() {

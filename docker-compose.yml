@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # A API grava horários sem fuso (LocalDateTime): banco e API precisam estar no
+    # horário de Brasília, senão tudo sai 3h adiantado (UTC) no app.
+    command: ["postgres", "-c", "timezone=America/Sao_Paulo"]
+    environment:
+      POSTGRES_DB: saferoute
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: America/Sao_Paulo
+      PGTZ: America/Sao_Paulo
+      CARREGAR_SEED: ${CARREGAR_SEED:-true}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Na 1a inicialização (volume vazio) o script aplica as migrações em ordem
+      # (V001..V005) e carrega o seed da apresentação.
+      - ./db_seed/initdb:/docker-entrypoint-initdb.d:ro
+      - ./api/src/main/resources/db/migration:/sql/migration:ro
+      - ./db_seed:/sql/seed:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d saferoute"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/saferoute
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_HOURS: "24"
+      JPA_SHOW_SQL: "false"
+      TZ: America/Sao_Paulo
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Sao_Paulo -Xmx512m"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

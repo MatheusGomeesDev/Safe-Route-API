@@ -2,6 +2,8 @@ package com.saferoute.api.dto;
 
 import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDateTime;
+
 public class OcorrenciaEmergenciaCadastroDTO {
 
     @NotNull(message = "O identificador da atividade é obrigatório")
@@ -15,7 +17,19 @@ public class OcorrenciaEmergenciaCadastroDTO {
 
     private String observacoes;
 
+    // Opcional: horário em que o SOS foi acionado no celular. Preenchido quando o alerta
+    // ficou na fila offline e só chega à API depois (RNF04/RNF06).
+    private LocalDateTime dataHoraAcionamento;
+
     public OcorrenciaEmergenciaCadastroDTO() {
+    }
+
+    public LocalDateTime getDataHoraAcionamento() {
+        return dataHoraAcionamento;
+    }
+
+    public void setDataHoraAcionamento(LocalDateTime dataHoraAcionamento) {
+        this.dataHoraAcionamento = dataHoraAcionamento;
     }
 
     public Long getIdAtividade() {
