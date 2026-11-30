@@ -17,6 +17,8 @@
 -- Local:        psql -h 127.0.0.1 -U postgres -d saferoute -f seed_apresentacao.sql
 -- =============================================================================
 \set ON_ERROR_STOP on
+-- O arquivo é UTF-8; sem isto o psql do Windows lê como WIN1252 e quebra os acentos.
+SET client_encoding = 'UTF8';
 BEGIN;
 
 -- 0) Limpeza total ---------------------------------------------------------------
