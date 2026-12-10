@@ -75,6 +75,10 @@ public class OcorrenciaEmergenciaService {
                 .filter(a -> !a.getFlExclusao())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Atividade não encontrada."));
 
+        if (!atividade.getUsuario().getId().equals(usuarioLogado.getId())) {
+            throw new NaoAutorizadoException("Você não possui permissão para acionar o alerta de emergência desta atividade.");
+        }
+
         if (atividade.getStatusAtividade() != StatusAtividadeEnum.INCD) {
             throw new RegraNegocioException("É necessário que a atividade esteja em andamento para acionar o alerta de emergência.");
         }

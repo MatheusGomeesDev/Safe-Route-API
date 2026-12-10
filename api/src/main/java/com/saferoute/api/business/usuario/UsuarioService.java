@@ -90,17 +90,12 @@ public class UsuarioService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado."));
 
         Usuario usuarioLogado = securityUtil.getUsuarioLogado();
-        UsuarioDTO dto = usuarioEntityConverter.toDTO(usuario);
-
-        // RN03 / RNF01 
         boolean isProprioUsuario = usuarioLogado.getId().equals(usuario.getId());
-        boolean isResgateOuAdmin = securityUtil.isEquipeResgateOuAdmin();
-
-        if (!isProprioUsuario && !isResgateOuAdmin) {
-            dto.setEndereco(null);
+        if (!isProprioUsuario && !securityUtil.isEquipeResgateOuAdmin()) {
+            throw new NaoAutorizadoException("Você não possui permissão para visualizar os dados deste usuário.");
         }
 
-        return dto;
+        return usuarioEntityConverter.toDTO(usuario);
     }
 
     public UsuarioDTO buscarPerfilUsuarioLogado() {

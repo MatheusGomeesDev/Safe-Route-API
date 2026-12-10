@@ -111,6 +111,10 @@ public class AtividadeService {
     @Transactional(readOnly = true)
     public AtividadeDTO buscarPorId(Long idAtividade) {
         Atividade atividade = buscarEntidadePorId(idAtividade);
+        boolean isDono = atividade.getUsuario().getId().equals(securityUtil.getIdUsuarioLogado());
+        if (!isDono && !securityUtil.podeAtuarNaBusca()) {
+            throw new NaoAutorizadoException("Você não possui permissão para visualizar esta atividade.");
+        }
         return atividadeEntityConverter.toDTO(atividade);
     }
 

@@ -100,7 +100,7 @@ public class EquipeResgateService {
     @Transactional(readOnly = true)
     public List<SolicitacaoMembroDTO> listarSolicitacoesPendentes(Long idEquipe) {
         EquipeResgate equipe = buscarEntidadePorId(idEquipe);
-        validarLiderOuStaff(equipe);
+        validarLiderOuAdmin(equipe);
 
         List<MembroEquipe> pendentes = membroEquipeRepository
                 .findByEquipeIdAndStatusMembroAndFlExclusaoFalse(idEquipe, StatusMembroEnum.PEND);
@@ -110,7 +110,7 @@ public class EquipeResgateService {
     @Transactional
     public SolicitacaoMembroDTO aprovarSolicitacao(Long idMembro) {
         MembroEquipe membro = buscarMembroPorId(idMembro);
-        validarLiderOuStaff(membro.getEquipe());
+        validarLiderOuAdmin(membro.getEquipe());
 
         membro.setStatusMembro(StatusMembroEnum.APRO);
         membro = membroEquipeRepository.save(membro);
@@ -120,7 +120,7 @@ public class EquipeResgateService {
     @Transactional
     public SolicitacaoMembroDTO recusarSolicitacao(Long idMembro) {
         MembroEquipe membro = buscarMembroPorId(idMembro);
-        validarLiderOuStaff(membro.getEquipe());
+        validarLiderOuAdmin(membro.getEquipe());
 
         membro.setStatusMembro(StatusMembroEnum.RECU);
         membro.setFlExclusao(Boolean.TRUE);
@@ -134,8 +134,8 @@ public class EquipeResgateService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Solicitação não encontrada."));
     }
 
-    private void validarLiderOuStaff(EquipeResgate equipe) {
-        if (securityUtil.isEquipeResgateOuAdmin()) {
+    private void validarLiderOuAdmin(EquipeResgate equipe) {
+        if (securityUtil.isAdmin()) {
             return;
         }
         Usuario usuarioLogado = securityUtil.getUsuarioLogado();
