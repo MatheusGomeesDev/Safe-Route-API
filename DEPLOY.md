@@ -1,155 +1,112 @@
-# Deploy SafeRoute na AWS (Learner Lab) — roteiro pra apresentação de 03/12
+# Deploying to AWS (EC2 + Docker Compose)
 
-Objetivo: configurar tudo esse fim de semana, deixar a VM num estado em que, no
-dia da apresentação, o único passo é iniciar o Lab e ligar a instância.
+[English](DEPLOY.md) · [Português](DEPLOY.pt-BR.md)
 
-Resumo da arquitetura: 1 EC2, Docker Compose com 2 containers (Postgres + API
-Spring Boot), IP fixo via Elastic IP, containers sobem sozinhos quando a
-instância liga (`restart: unless-stopped` + Docker habilitado no boot).
+How the SafeRoute API was published on an EC2 instance.
 
----
+**Architecture:** 1 EC2 instance running Docker Compose with 2 containers (PostgreSQL 16 and the
+Spring Boot API). The IP is fixed with an Elastic IP. The containers start on their own when the
+instance boots (`restart: unless-stopped` and Docker enabled at boot).
 
-## 0. Antes de começar
+The `Dockerfile` compiles the Maven modules (`commons`, `persistence`, `api`) inside the build itself,
+so the instance only needs Docker, not Java or Maven.
 
-- O build do Dockerfile compila os 3 módulos Maven (`commons`, `persistence`,
-  `api`) dentro do próprio Docker — a VM só precisa ter Docker instalado, não
-  precisa de Java nem Maven.
-- Repo já é público (`github.com/MatheusGomeesDev/Safe-Route-API`), então dá
-  pra clonar direto na instância em vez de copiar arquivo por arquivo.
-- Confirma no console do Learner Lab se a região é `us-east-1` (padrão) e
-  quais tipos de instância aparecem disponíveis pra você.
+## 1. Create the instance
 
-## 1. Subir a instância (fazer esse FDS)
+In the AWS console, **EC2 → Launch Instance**:
 
-1. No AWS Academy, **Start Lab** → abre o console AWS.
-2. EC2 → Launch Instance:
-   - AMI: **Ubuntu Server 22.04 LTS** (ou 24.04, o que estiver disponível)
-   - Tipo: **t3.small** no mínimo (o build do Maven pesa; se travar/ficar
-     lento, troca pra **t3.medium**)
-   - Key pair: cria uma nova, guarda o `.pem`
-   - Security Group: libera
-     - porta **22** (SSH) — origem "Meu IP"
-     - porta **8080** (API) — origem "Anywhere" (0.0.0.0/0), é o que o app
-       vai chamar
-   - Storage: 16GB já é suficiente
-3. Espera a instância ficar "running" e anota o IP público por enquanto
-   (vai trocar depois do Elastic IP, mas serve pro primeiro acesso).
+- **AMI:** Ubuntu Server 22.04 or 24.04 LTS.
+- **Type:** at least `t3.small`. The Maven build is heavy; if it gets slow, use `t3.medium`.
+- **Key pair:** create one and keep the `.pem` file.
+- **Security Group:**
+  - port **22** (SSH), source "My IP";
+  - port **8080** (API), source `0.0.0.0/0`. This is the port the app calls.
+- **Storage:** 16 GB is enough.
 
-## 2. Instalar Docker na instância
+## 2. Install Docker
 
 ```bash
-ssh -i sua-chave.pem ubuntu@<IP_PUBLICO>
+ssh -i your-key.pem ubuntu@<PUBLIC_IP>
 
 sudo apt-get update
-sudo apt-get install -y docker.io docker-compose-plugin git
+sudo apt-get install -y docker.io docker-compose-v2 git
 sudo systemctl enable --now docker
 sudo usermod -aG docker ubuntu
-# desloga e loga de novo (ou `newgrp docker`) pra não precisar de sudo no docker
+# log out and back in (or run `newgrp docker`) to use docker without sudo
 ```
 
-## 3. Clonar o repo e configurar o ambiente
+## 3. Clone and configure
 
 ```bash
 git clone https://github.com/MatheusGomeesDev/Safe-Route-API.git
 cd Safe-Route-API
 
 cp .env.example .env
-nano .env   # preenche DB_PASSWORD e JWT_SECRET com valores reais
+nano .env
 ```
 
-## 4. Subir os containers
+Fill in the `.env` with real values:
+
+| Variable | Value |
+|---|---|
+| `DB_PASSWORD` | PostgreSQL password |
+| `JWT_SECRET` | random secret with **at least 32 characters**. The API won't start without it. To generate one: `openssl rand -hex 32` |
+
+The `.env` file is in `.gitignore` and never goes to the repository.
+
+## 4. Start the containers
 
 ```bash
 docker compose up -d --build
-```
-
-A primeira vez demora alguns minutos (baixa imagens + compila o Maven). No
-final, confirma que os dois containers estão de pé:
-
-```bash
 docker compose ps
 ```
 
-Teste rápido (de dentro da própria VM):
+The first start takes a few minutes (it pulls the images and compiles the project). The first time,
+the database is created empty and receives the `V001…V005` migrations and the demo data
+([db_seed/README.md](db_seed/README.md)). To start without demo data, set `CARREGAR_SEED=false` in
+the `.env` before the first start.
+
+Quick check from inside the instance:
 
 ```bash
 curl -i -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" -d '{}'
+  -H "Content-Type: application/json" \
+  -d '{"emailLogin":"trilheiro@rotasegura.test","senha":"RotaSegura377"}'
 ```
 
-Se vier uma resposta HTTP (mesmo que erro 400, tipo "credenciais inválidas"),
-a API está de pé e respondendo — só não existe o usuário ainda. Connection
-refused/timeout é que indica problema real.
+A `200` response with a token means the API and the database are working.
 
-## 5. Elastic IP (pra não mudar o endereço nunca mais)
+## 5. Fix the IP (Elastic IP)
 
-No console: **EC2 → Network & Security → Elastic IPs → Allocate Elastic IP
-address** → depois **Actions → Associate Elastic IP address** → escolhe a sua
-instância.
+**EC2 → Network & Security → Elastic IPs → Allocate Elastic IP address**, then
+**Actions → Associate Elastic IP address** and pick the instance. The address stays the same even
+when the instance is stopped and started again.
 
-Anota esse IP. Ele é fixo enquanto o Elastic IP continuar associado à
-instância — mesmo parando/ligando a VM entre sessões do Lab, o endereço não
-muda.
+## 6. Point the app to the instance
 
-> Se a conta do Learner Lab não deixar alocar Elastic IP (permissão restrita),
-> o plano B é só reanotar o IP público novo toda vez que a instância subir e
-> atualizar o app antes de apresentar — mais um passo manual, mas funciona.
-
-## 6. Apontar o app Flutter pra VM
-
-O endereço da API entra na hora do build, sem mexer no código:
-
-```powershell
-flutter build apk --release --dart-define=API_BASE_URL=http://SEU_ELASTIC_IP:8080/api
-```
-
-Faz isso **uma vez**, esse FDS, testando com o celular de verdade batendo na
-API na nuvem.
-
-## 6.1 Dados da demonstração
-
-Na primeira subida o banco já vem com o seed da apresentação
-(`db_seed/seed_apresentacao.sql`, contas e cenários no `db_seed/README.md`).
-Para "resetar" a demo (por exemplo, na manhã da apresentação, para o SOS
-aberto e as trilhas em andamento ficarem com horário de hoje):
+The API address is set when building the app, with no code changes:
 
 ```bash
-cd Safe-Route-API
-docker compose exec -T db psql -U postgres -d saferoute < db_seed/seed_apresentacao.sql
+flutter build apk --release --dart-define=API_BASE_URL=http://<ELASTIC_IP>:8080/api
 ```
 
-Banco e API rodam no fuso `America/Sao_Paulo` (definido no compose). Sem isso
-os horários saem 3h adiantados no app.
+## 7. Operations
 
-## 7. Testar o ciclo completo (crítico — faz isso esse FDS, não no dia)
+| Task | Command |
+|---|---|
+| List the containers | `docker compose ps` |
+| Follow the API log | `docker compose logs -f api` |
+| Update the API after a `git pull` | `docker compose up -d --build api` |
+| Reset the demo data | `docker compose exec -T db psql -U postgres -d saferoute < db_seed/seed_apresentacao.sql` |
+| Remove everything, including the database | `docker compose down -v` |
 
-1. Para a instância (EC2 → Stop instance).
-2. Espera 1 minuto, inicia de novo (Start instance).
-3. Espera ela ficar "running", dá o `curl` do passo 4 de novo (mesmo IP,
-   graças ao Elastic IP).
-4. Confirma que os containers voltaram sozinhos:
-   ```bash
-   ssh -i sua-chave.pem ubuntu@<ELASTIC_IP> "docker compose -C Safe-Route-API ps"
-   ```
-   (ou `cd Safe-Route-API && docker compose ps` depois de conectar)
-5. Abre o app e testa um fluxo completo (login, ativar atividade, etc).
+The database and the API run in the `America/Sao_Paulo` time zone (set in `docker-compose.yml`).
+Without it, times show up 3 hours ahead in the app.
 
-Se isso funcionar sem você digitar nenhum comando de deploy de novo, está
-pronto pro dia 03/12.
+## Limitations of this deployment
 
-## 8. Checklist do dia da apresentação
-
-1. **Start Lab** no AWS Academy (abre a janela de 4h).
-2. EC2 console → se a instância estiver parada, **Start instance**. Espera
-   ficar "running" (~1 min).
-3. Containers sobem sozinhos (restart policy + Docker habilitado no boot).
-   Se quiser confirmar, um `curl` rápido do passo 4.
-4. Abre o app — já está apontando pro Elastic IP, não precisa mexer em nada.
-5. No fim: **não precisa desligar nada às pressas**; o Lab encerra sozinho
-   quando acabar as 4h, ou você pode terminar antes em "End Lab".
-
-## Custo
-
-Mesmo deixando `t3.medium` ligado direto durante as 4h do Lab, o gasto fica
-em centavos (bem abaixo do crédito de $50). O cuidado real aqui é de tempo e
-configuração, não de dinheiro.
+- The API is served over plain HTTP on port 8080, without TLS. For production, put a reverse proxy
+  with HTTPS in front of it (Nginx with Let's Encrypt, or an Application Load Balancer with an ACM
+  certificate) and remove `usesCleartextTraffic` from the Android app.
+- The demo accounts use a well-known test password. On a publicly reachable environment, start
+  with `CARREGAR_SEED=false`.

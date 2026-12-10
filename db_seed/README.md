@@ -1,72 +1,65 @@
-# Dados fictícios
+# Demo data
 
-Todos os nomes, e-mails, telefones e endereços são inventados. **Não usar em produção.**
+[English](README.md) · [Português](README.pt-BR.md)
 
-## `seed_apresentacao.sql` (o da apresentação e da AWS)
+All names, e-mails, phone numbers and addresses are made up. **Do not use in production.**
 
-Autossuficiente: cria perfis, contas, equipes, histórico, ocorrências, setores e pontos num banco
-recém-criado pelas migrações. No Docker ele roda sozinho na **primeira** subida do container do
-Postgres (`initdb/01_migracoes_e_seed.sh`).
+## `seed_apresentacao.sql`
 
-Pode ser rodado de novo a qualquer momento para **resetar a demonstração** (apaga tudo e recarrega).
-As situações "ao vivo" (SOS aberto, busca em curso, trilhas em andamento, atividades preparadas)
-são calculadas a partir da hora em que o script roda. Por isso vale rodar de novo na manhã da
-apresentação:
+Self-contained: it creates roles, accounts, teams, history, incidents, search sectors and map points
+in a database freshly created by the migrations. With Docker it runs automatically on the **first**
+start of the PostgreSQL container (`initdb/01_migracoes_e_seed.sh`).
+
+It can be run again at any time to **reset the demo** (it wipes and reloads everything). The "live"
+situations (open SOS, ongoing search, hikes in progress, planned activities) are computed from the
+time the script runs, so it is worth running it again shortly before a demo:
 
 ```bash
-# na VM, dentro da pasta do projeto
+# with Docker, from the project folder
 docker compose exec -T db psql -U postgres -d saferoute < db_seed/seed_apresentacao.sql
+
+# with a local PostgreSQL
+psql -h 127.0.0.1 -U postgres -d saferoute -f db_seed/seed_apresentacao.sql
 ```
 
-Local:
+### Accounts (password for all: `RotaSegura377`)
 
-```powershell
-& "C:\Program Files\PostgreSQL\14\bin\psql.exe" -h 127.0.0.1 -U postgres -d saferoute -f seed_apresentacao.sql
-```
+**The 3 main demo accounts:**
 
-### Contas (senha de todas: `RotaSegura377`)
-
-**As 3 contas da apresentação:**
-
-| Uso | Conta | O que tem |
+| Use | Account | What it has |
 |---|---|---|
-| Trilheiro apresentado | **trilheiro@rotasegura.test** (Leonardo Martins) | 18 trilhas finalizadas nas 12 trilhas (ago.–nov.), ~560 pontos de GPS, 9 pontos colaborativos, 3 contatos, 1 SOS encerrado no histórico. **Sem atividade ativa**: livre para preparar, iniciar e acionar SOS ao vivo. |
-| Grupos (admin) | **admin@rotasegura.test** | Vê as 3 ocorrências ativas e as 4 equipes; líder da "Coordenação SafeRoute" (aparece como Minha equipe); **6 pedidos pendentes** para aprovar/recusar ao vivo, incluindo o da conta da banca. |
-| Celular da banca | **banca@rotasegura.test** (Banca Avaliadora) | 4 trilhas finalizadas, 2 contatos, 1 ponto. Livre para preparar/iniciar/SOS. Pedido **pendente** na Equipe Alfa. |
+| Featured hiker | **trilheiro@rotasegura.test** (Leonardo Martins) | 18 finished hikes across the 12 trails (Aug–Nov), ~560 GPS points, 9 collaborative points, 3 contacts and 1 closed SOS in the history. **No active activity**: free to plan, start and trigger an SOS live. |
+| Groups (admin) | **admin@rotasegura.test** | Sees the 3 active incidents and the 4 teams; leader of "Coordenação SafeRoute" (shown as My team); **6 pending requests** to approve or reject live, including the one from the evaluator account. |
+| Evaluator's phone | **banca@rotasegura.test** (Banca Avaliadora) | 4 finished hikes, 2 contacts, 1 point. Free to plan, start and trigger an SOS. **Pending** request to join Equipe Alfa. |
 
-Demais contas:
+Other accounts:
 
-| Perfil | Conta | Situação na demonstração |
+| Role | Account | Situation in the demo |
 |---|---|---|
-| Resgate | resgate.demo@rotasegura.test | membro da Equipe Alfa |
-| Trilheiro | lucas.ferreira@rotasegura.test | em trilha no Pico Itapiroca, **SOS em busca** (#601) |
-| Trilheiro | camila.rocha@rotasegura.test | em trilha no Morro do Canal, **SOS aberto** há 8 min (#602) |
-| Trilheiro | juliana.alves@rotasegura.test | em trilha no Marumbi, **pessoa localizada** (#603) |
-| Trilheiro | thiago.nascimento@rotasegura.test | travessia do Pico Paraná com acampamento, normal |
-| Trilheiro | isabela.cardoso@rotasegura.test | em trilha no Anhangava, normal |
-| Trilheiro | ana.ribeiro@rotasegura.test | atividade **preparada** para amanhã (Mãe Catira) |
-| Trilheiro | gabriel.teixeira@rotasegura.test | atividade **preparada** daqui a 2h, com menores |
-| Trilheiro | pedro.lima@rotasegura.test | pedido **pendente** na Equipe Bravo |
-| Resgate | diego.martins@rotasegura.test | líder da Equipe Alfa |
-| Resgate | fernanda.oliveira@rotasegura.test | líder da Equipe Bravo |
-| Resgate | rodrigo.siqueira@rotasegura.test | líder da Equipe Charlie (1 pedido pendente, 1 recusado) |
+| Rescue | resgate.demo@rotasegura.test | member of Equipe Alfa |
+| Hiker | lucas.ferreira@rotasegura.test | hiking Pico Itapiroca, **SOS with search in progress** (#601) |
+| Hiker | camila.rocha@rotasegura.test | hiking Morro do Canal, **SOS open** for 8 min (#602) |
+| Hiker | juliana.alves@rotasegura.test | hiking Marumbi, **person found** (#603) |
+| Hiker | thiago.nascimento@rotasegura.test | Pico Paraná traverse with camping, no issues |
+| Hiker | isabela.cardoso@rotasegura.test | hiking Anhangava, no issues |
+| Hiker | ana.ribeiro@rotasegura.test | activity **planned** for tomorrow (Mãe Catira) |
+| Hiker | gabriel.teixeira@rotasegura.test | activity **planned** in 2 hours, with minors |
+| Hiker | pedro.lima@rotasegura.test | **pending** request to join Equipe Bravo |
+| Rescue | diego.martins@rotasegura.test | leader of Equipe Alfa |
+| Rescue | fernanda.oliveira@rotasegura.test | leader of Equipe Bravo |
+| Rescue | rodrigo.siqueira@rotasegura.test | leader of Equipe Charlie (1 pending request, 1 rejected) |
 
-Outros trilheiros: mariana.costa, rafael.mendes, beatriz.souza, larissa.moura, eduardo.pires,
-vinicius.barbosa, natalia.gomes, felipe.andrade. Outros resgatistas: bruno.carvalho, renata.duarte,
-marcelo.antunes, patricia.lopes, aline.kowalski (todos `@rotasegura.test`).
+Other hikers: mariana.costa, rafael.mendes, beatriz.souza, larissa.moura, eduardo.pires,
+vinicius.barbosa, natalia.gomes, felipe.andrade. Other rescuers: bruno.carvalho, renata.duarte,
+marcelo.antunes, patricia.lopes, aline.kowalski (all `@rotasegura.test`).
 
-### O que vem carregado
+### What gets loaded
 
-- 28 usuários (18 trilheiros, 9 de resgate, 1 admin) e 25 contatos de emergência.
-- 4 equipes (Alfa, Bravo, Charlie, Coordenação) com membros aprovados, pendentes e recusados.
-- 12 trilhas da Serra do Mar e do litoral do PR, com 88 atividades finalizadas entre ago. e nov./2026
-  (o que alimenta o tempo médio de cada trilha) e cerca de 2.700 pontos de GPS.
-- 5 trilhas em andamento e 2 preparadas.
-- 9 ocorrências: 6 encerradas no histórico, 1 aberta, 1 em busca (grade 5x5 com setores verificados,
-  em busca e não verificados) e 1 com pessoa localizada.
-- 39 pontos colaborativos de todos os tipos (3 inativos).
-
-## `seed_dados_ficticios.sql` (antigo, só banco local)
-
-Mantém as contas de login locais (id 1 a 5) e limpa o resto. Depende dessas contas já existirem,
-por isso não funciona num banco novo. Prefira o `seed_apresentacao.sql`.
+- 28 users (18 hikers, 9 rescuers, 1 admin) and 25 emergency contacts.
+- 4 teams (Alfa, Bravo, Charlie, Coordenação) with approved, pending and rejected members.
+- 12 trails in the Serra do Mar and on the coast of Paraná, with 88 activities finished between
+  August and November 2026 (which feed each trail's average duration) and about 2,700 GPS points.
+- 5 hikes in progress and 2 planned.
+- 9 incidents: 6 closed in the history, 1 open, 1 with a search in progress (5×5 grid with verified,
+  in-progress and unverified sectors) and 1 with the person found.
+- 39 collaborative points of every type (3 inactive).
