@@ -35,7 +35,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/saferoute
       DB_USERNAME: postgres
       DB_PASSWORD: ${DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
       JWT_EXPIRATION_HOURS: "24"
       JPA_SHOW_SQL: "false"
       TZ: America/Sao_Paulo
