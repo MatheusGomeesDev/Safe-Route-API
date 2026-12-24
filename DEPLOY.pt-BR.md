@@ -38,7 +38,7 @@ sudo usermod -aG docker ubuntu
 ## 3. Clonar e configurar
 
 ```bash
-git clone https://github.com/MatheusGomeesDev/Safe-Route-API.git
+git clone https://github.com/matheusdcgomes/Safe-Route-API.git
 cd Safe-Route-API
 
 cp .env.example .env

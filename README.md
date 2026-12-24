@@ -16,7 +16,7 @@
 
 SafeRoute (*Rota Segura*) helps hikers plan their trips, record their route by GPS and trigger an
 SOS even without signal, and helps rescue teams coordinate the search. This repository contains
-the REST API; the mobile app lives in [Safe-Route-APP](https://github.com/MatheusGomeesDev/Safe-Route-APP).
+the REST API; the mobile app lives in [Safe-Route-APP](https://github.com/matheusdcgomes/Safe-Route-APP).
 
 It was built as the capstone project (TCC) of the Systems Analysis and Development program at
 Universidade Tuiuti do Paraná (Curitiba, Brazil) in 2026, and is a working prototype.
@@ -74,7 +74,7 @@ flowchart LR
 **Requirements:** Docker with Docker Compose.
 
 ```bash
-git clone https://github.com/MatheusGomeesDev/Safe-Route-API.git
+git clone https://github.com/matheusdcgomes/Safe-Route-API.git
 cd Safe-Route-API
 cp .env.example .env     # set DB_PASSWORD and a JWT_SECRET with at least 32 characters
 docker compose up -d --build

@@ -16,7 +16,7 @@
 
 O SafeRoute (*Rota Segura*) ajuda o trilheiro a planejar a saída, gravar o percurso por GPS e acionar
 o SOS mesmo sem sinal, e ajuda as equipes de resgate a coordenar a busca. Este repositório tem a API
-REST; o aplicativo está em [Safe-Route-APP](https://github.com/MatheusGomeesDev/Safe-Route-APP).
+REST; o aplicativo está em [Safe-Route-APP](https://github.com/matheusdcgomes/Safe-Route-APP).
 
 Protótipo funcional desenvolvido como Trabalho de Conclusão de Curso (Projeto Interdisciplinar V) do
 curso de Tecnologia em Análise e Desenvolvimento de Sistemas da Universidade Tuiuti do Paraná
@@ -76,7 +76,7 @@ flowchart LR
 **Pré-requisito:** Docker com Docker Compose.
 
 ```bash
-git clone https://github.com/MatheusGomeesDev/Safe-Route-API.git
+git clone https://github.com/matheusdcgomes/Safe-Route-API.git
 cd Safe-Route-API
 cp .env.example .env     # defina DB_PASSWORD e um JWT_SECRET com no mínimo 32 caracteres
 docker compose up -d --build
